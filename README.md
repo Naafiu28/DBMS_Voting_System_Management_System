@@ -12,6 +12,7 @@
 </p>
 
 <p align="center">
+  <a href="https://naafiu28.github.io/DBMS_Voting_System_Management_System/"><strong>Live Demo (GitHub Pages) ↗</strong></a> •
   <a href="#features">Features</a> •
   <a href="#er-diagram--3nf-design">ER Diagram</a> •
   <a href="#multi-dbms-support">MySQL / Postgres / SQLite</a> •
