@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BallotGuard — Multi-DBMS Voting System Demo</title>
+  <style>
+    :root { --bg:#0b1220; --card:#111b2e; --card2:#18243b; --accent:#38bdf8; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; --text:#e5edf7; --muted:#94a3b8; --border:#253553; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    .wrap { max-width:1160px; margin:0 auto; padding:24px; }
+    .hero { border:1px solid var(--border); border-radius:16px; overflow:hidden; background:var(--card); margin-bottom:22px; }
+    .hero img { width:100%; display:block; max-height:250px; object-fit:cover; }
+    .hero-bar { padding:18px 22px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+    h1 { font-size:22px; color:var(--accent); }
+    .pill { background:rgba(56,189,248,.14); color:var(--accent); border:1px solid rgba(56,189,248,.4); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+    .btn { background:var(--accent); color:#06121f; border:0; border-radius:8px; padding:8px 14px; font-weight:700; cursor:pointer; text-decoration:none; font-size:13px; }
+    .btn.ghost { background:transparent; color:var(--text); border:1px solid var(--border); }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    @media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+    .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:18px; }
+    h2 { font-size:16px; color:var(--accent); margin-bottom:10px; }
+    label { display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; }
+    select { width:100%; background:#0a111f; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px 10px; font-size:13px; }
+    .status { margin-top:12px; padding:10px 12px; border-radius:8px; font-size:13px; display:none; }
+    .status.ok { display:block; background:rgba(34,197,94,.14); color:#86efac; border:1px solid rgba(34,197,94,.35); }
+    .status.bad { display:block; background:rgba(239,68,68,.14); color:#fca5a5; border:1px solid rgba(239,68,68,.35); }
+    .bar-row { margin-bottom:10px; }
+    .bar-head { display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px; }
+    .bar-track { background:#0a111f; height:10px; border-radius:999px; overflow:hidden; border:1px solid var(--border); }
+    .bar-fill { height:100%; background:linear-gradient(90deg,#0ea5e9,#38bdf8); }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); }
+    .tabs { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+    .tab { padding:5px 12px; border-radius:999px; border:1px solid var(--border); background:var(--card2); color:var(--text); cursor:pointer; font-size:12px; }
+    .tab.active { background:var(--accent); color:#06121f; font-weight:700; }
+    pre { background:#080e19; border:1px solid var(--border); border-radius:10px; padding:12px; font-size:12px; overflow:auto; color:#cbd5e1; }
+    .er img { width:100%; border-radius:10px; border:1px solid var(--border); }
+    footer { text-align:center; font-size:12px; color:var(--muted); margin-top:20px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <img src="assets/hero-banner.png" alt="BallotGuard DBMS Voting System" />
+      <div class="hero-bar">
+        <div>
+          <h1>BallotGuard — Multi-DBMS Voting System</h1>
+          <div style="font-size:13px;color:var(--muted)">Interactive simulator demonstrating 3NF constraints, double-vote blocking &amp; privacy-preserving audit triggers</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <span class="pill">Live Demo (GitHub Pages)</span>
+          <a class="btn ghost" href="https://github.com/Naafiu28/DBMS_Voting_System_Management_System">View Source on GitHub ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>Cast Ballot (DB Constraint Simulator)</h2>
+        <p style="font-size:12.5px;color:var(--muted)">Try each voter to test the exact SQLite/MySQL/PostgreSQL rules in BallotGuard:</p>
+        <label>Select Voter</label>
+        <select id="voterSel">
+          <option value="011221005">011221005 — Verified &amp; Unvoted (Allowed)</option>
+          <option value="011221001">011221001 — Already Voted (UNIQUE Block)</option>
+          <option value="011221006">011221006 — Unverified Voter (Trigger Block)</option>
+        </select>
+
+        <label>Position</label>
+        <select id="posSel">
+          <option value="President">President</option>
+          <option value="Secretary">General Secretary</option>
+        </select>
+
+        <label>Candidate</label>
+        <select id="candSel"></select>
+
+        <div style="margin-top:14px;display:flex;gap:8px">
+          <button class="btn" onclick="castVote()">Cast Vote (ACID Tx)</button>
+          <button class="btn ghost" onclick="resetDemo()">Reset Demo</button>
+        </div>
+        <div id="voteStatus" class="status"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Live View: <code>v_election_results</code></h2>
+        <div id="resultsBox"></div>
+      </section>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>Privacy-Preserving <code>audit_logs</code></h2>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:8px">Records ballot timestamp &amp; event type <strong>without</strong> revealing which candidate was selected.</p>
+        <table>
+          <thead><tr><th>ID</th><th>Event</th><th>Position</th><th>Detail</th><th>Time</th></tr></thead>
+          <tbody id="auditBody"></tbody>
+        </table>
+      </section>
+
+      <section class="panel">
+        <h2>Multi-DBMS Schema Snippets</h2>
+        <div class="tabs" id="dbTabs">
+          <button class="tab active" data-db="mysql">MySQL 8.0</button>
+          <button class="tab" data-db="postgres">PostgreSQL 15+</button>
+          <button class="tab" data-db="sqlite">SQLite 3</button>
+        </div>
+        <pre id="sqlPreview"></pre>
+      </section>
+    </div>
+
+    <section class="panel er">
+      <h2>Normalized 3NF / BCNF ER Diagram</h2>
+      <img src="assets/er-diagram.png" alt="BallotGuard ER Diagram" />
+    </section>
+
+    <footer>BallotGuard Multi-DBMS Interactive Demo • MIT License • Naafiu28</footer>
+  </div>
+
+  <script>
+    const SQL = {
+      mysql: `-- sql/schema_mysql.sql\nCREATE TABLE ballots (\n  ballot_id BIGINT AUTO_INCREMENT PRIMARY KEY,\n  position_id INT NOT NULL,\n  voter_id INT NOT NULL,\n  candidate_id INT NOT NULL,\n  cast_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n  UNIQUE KEY uq_one_vote (position_id, voter_id)\n) ENGINE=InnoDB;`,
+      postgres: `-- sql/schema_postgresql.sql\nCREATE TABLE ballots (\n  ballot_id BIGSERIAL PRIMARY KEY,\n  position_id INT NOT NULL REFERENCES positions(position_id),\n  voter_id INT NOT NULL REFERENCES voters(voter_id),\n  candidate_id INT NOT NULL REFERENCES candidates(candidate_id),\n  cast_at TIMESTAMPTZ DEFAULT NOW(),\n  CONSTRAINT uq_one_vote UNIQUE (position_id, voter_id)\n);`,
+      sqlite: `-- sql/schema_sqlite.sql\nCREATE TABLE ballots (\n  ballot_id INTEGER PRIMARY KEY AUTOINCREMENT,\n  position_id INTEGER NOT NULL,\n  voter_id INTEGER NOT NULL,\n  candidate_id INTEGER NOT NULL,\n  cast_at TEXT DEFAULT (datetime('now')),\n  UNIQUE (position_id, voter_id)\n);`
+    };
+    const CANDS = {
+      President: ["Amina Rahman", "Tariq Mahmud", "Farhana Kabir"],
+      Secretary: ["Rafiqul Islam", "Nadia Sultana"]
+    };
+    let voters, counts, logs;
+    function init() {
+      voters = {
+        "011221005": { verified:true, voted:new Set() },
+        "011221001": { verified:true, voted:new Set(["President","Secretary"]) },
+        "011221006": { verified:false, voted:new Set() }
+      };
+      counts = {
+        President: { "Amina Rahman":14, "Tariq Mahmud":11, "Farhana Kabir":9 },
+        Secretary: { "Rafiqul Islam":18, "Nadia Sultana":16 }
+      };
+      logs = [
+        { id:1, event:"VOTER_VERIFIED", pos:"-", detail:"Voter 011221005 verified by admin", t:"09:12:04" },
+        { id:2, event:"BALLOT_CAST", pos:"President", detail:"Candidate choice redacted", t:"09:18:22" },
+        { id:3, event:"BALLOT_CAST", pos:"Secretary", detail:"Candidate choice redacted", t:"09:18:25" },
+      ];
+      renderCandidates(); renderResults(); renderAudit();
+    }
+    function renderCandidates() {
+      const p = document.getElementById("posSel").value;
+      document.getElementById("candSel").innerHTML = CANDS[p].map(c => `<option value="${c}">${c}</option>`).join("");
+    }
+    function renderResults() {
+      const p = document.getElementById("posSel").value;
+      const entries = Object.entries(counts[p]);
+      const sum = entries.reduce((a,b) => a + b[1], 0) || 1;
+      document.getElementById("resultsBox").innerHTML = entries.map(([name, n]) => {
+        const pct = ((n / sum) * 100).toFixed(1);
+        return `<div class="bar-row"><div class="bar-head"><span>${name}</span><span>${n} votes (${pct}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+      }).join("");
+    }
+    function renderAudit() {
+      document.getElementById("auditBody").innerHTML = logs.slice(0, 6).map(l =>
+        `<tr><td>#${l.id}</td><td><code>${l.event}</code></td><td>${l.pos}</td><td>${l.detail}</td><td>${l.t}</td></tr>`
+      ).join("");
+    }
+    window.castVote = () => {
+      const vid = document.getElementById("voterSel").value;
+      const pos = document.getElementById("posSel").value;
+      const cand = document.getElementById("candSel").value;
+      const st = document.getElementById("voteStatus");
+      const v = voters[vid];
+      if (!v.verified) {
+        st.className = "status bad";
+        st.textContent = `BEFORE INSERT trigger blocked: voter ${vid} is not verified.`;
+        return;
+      }
+      if (v.voted.has(pos)) {
+        st.className = "status bad";
+        st.textContent = `UNIQUE constraint failed: voter ${vid} has already voted for ${pos}.`;
+        return;
+      }
+      v.voted.add(pos);
+      counts[pos][cand] += 1;
+      logs.unshift({ id: logs.length + 1, event:"BALLOT_CAST", pos, detail:"Candidate choice redacted", t: new Date().toTimeString().slice(0,8) });
+      st.className = "status ok";
+      st.textContent = `COMMIT OK: ballot recorded for ${pos}. AFTER INSERT audit log added (choice hidden).`;
+      renderResults(); renderAudit();
+    };
+    window.resetDemo = () => { init(); document.getElementById("voteStatus").className = "status"; };
+    document.getElementById("posSel").addEventListener("change", () => { renderCandidates(); renderResults(); });
+    document.getElementById("dbTabs").addEventListener("click", (e) => {
+      if (!e.target.dataset.db) return;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      e.target.classList.add("active");
+      document.getElementById("sqlPreview").textContent = SQL[e.target.dataset.db];
+    });
+    document.getElementById("sqlPreview").textContent = SQL.mysql;
+    init();
+  </script>
+</body>
+</html>
