@@ -1,0 +1,22 @@
+name: Bug Report
+description: Report a bug in BallotGuard DBMS Voting System
+labels: [ bug ]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and expected SQL/app behavior.
+    validations:
+      required: true
+  - type: input
+    id: backend
+    attributes:
+      label: Database backend
+      placeholder: MySQL 8.0 / PostgreSQL 15 / SQLite 3
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      validations:
+        required: true
