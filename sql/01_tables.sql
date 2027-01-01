@@ -148,8 +148,10 @@ CREATE TABLE audit_head (
 INSERT INTO audit_head (head_id, last_id, last_hash) VALUES (1, 0, UNHEX(REPEAT('00', 32)));
 
 CREATE TABLE login_failures (
-    account    VARCHAR(60)  NOT NULL,
-    failed_at  DATETIME(6)  NOT NULL,
+    failure_id  BIGINT UNSIGNED  NOT NULL AUTO_INCREMENT,
+    account     VARCHAR(60)      NOT NULL,
+    failed_at   DATETIME(6)      NOT NULL,
+    PRIMARY KEY (failure_id),
     KEY ix_login_failures (account, failed_at)
 ) ENGINE = InnoDB COMMENT = 'Wrong passwords, to slow down guessing';
 

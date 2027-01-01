@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" font-family="'Libre Franklin','Helvetica Neue',Arial,sans-serif" font-size="15" fill="#1d2327"><rect width="1200" height="820" fill="#fff"/>
+<path d="M150 118V175M143 126h14M150 162L142 175M150 162L158 175M150 162L150 175M270 317.5H345M278 310.5v14M332 317.5L345 309.5M332 317.5L345 325.5M332 317.5L345 317.5M575 294.5H612V207H650M588 294.5L575 286.5M588 294.5L575 302.5M588 294.5L575 294.5M642 200v14M575 79.5H650M583 72.5v14M637 79.5L650 71.5M637 79.5L650 87.5M637 79.5L650 79.5M765 233V300M758 241h14M765 287L757 300M765 287L773 300M765 287L765 300M880 372.5H945M888 365.5v14M932 372.5L945 364.5M932 372.5L945 380.5M932 372.5L945 372.5M1058 118V255M1051 126h14M1058 242L1050 255M1058 242L1066 255M1058 242L1058 255M150 401V500H912V396.5H945M143 409h14M932 396.5L945 388.5M932 396.5L945 404.5M932 396.5L945 396.5M1058 412V530M1051 420h14M1058 517L1050 530M1058 517L1066 530M1058 517L1058 530" fill="none" stroke="#1d2327" stroke-width="1.8" stroke-linejoin="round"/>
+<g><rect x="30" y="30" width="240" height="88" fill="#fff" stroke="#1d2327" stroke-width="1.8"/><rect x="30.9" y="30.9" width="238.2" height="33" fill="#f8c4d0"/><path d="M30 64h240" stroke="#1d2327" stroke-width="1.8"/><text x="42" y="53" font-weight="700" font-size="17" fill="#1d2327">departments</text>
+<text x="42" y="84.5" font-size="11" font-weight="700" fill="#4a1f9e">PK</text>
+<text x="86" y="84.5" font-weight="700">dept_code</text>
+<text x="86" y="107.5" >name</text>
+</g>
+<g><rect x="30" y="175" width="240" height="226" fill="#fff" stroke="#1d2327" stroke-width="1.8"/><rect x="30.9" y="175.9" width="238.2" height="33" fill="#f8c4d0"/><path d="M30 209h240" stroke="#1d2327" stroke-width="1.8"/><text x="42" y="198" font-weight="700" font-size="17" fill="#1d2327">voters</text>
+<text x="42" y="229.5" font-size="11" font-weight="700" fill="#4a1f9e">PK</text>
+<text x="86" y="229.5" font-weight="700">voter_id</text>
+<text x="42" y="252.5" font-size="11" font-weight="700" fill="#4a1f9e">UQ</text>
+<text x="86" y="252.5" >student_code</text>
+<text x="86" y="275.5" >full_name</text>
+<text x="42" y="298.5" font-size="11" font-weight="700" fill="#4a1f9e">UQ</text>
+<text x="86" y="298.5" >email</text>
+<text x="42" y="321.5" font-size="11" font-weight="700" fill="#4a1f9e">FK</text>
+<text x="86" y="321.5" >dept_code</text>
+<text x="86" y="344.5" >password_hash</text>
+<text x="86" y="367.5" >registered_at</text>
+<text x="86" y="390.5" >verified_at</text>
+</g>
+<g><rect x="345" y="30" width="230" height="157" fill="#fff" stroke="#1d2327" stroke-width="1.8"/><rect x="345.9" y="30.9" width="228.2" height="33" fill="#f8c4d0"/><path d="M345 64h230" stroke="#1d2327" stroke-width="1.8"/><text x="357" y="53" font-weight="700" font-size="17" fill="#1d2327">officers</text>
+<text x="357" y="84.5" font-size="11" font-weight="700" fill="#4a1f9e">PK</text>
+<text x="401" y="84.5" font-weight="700">officer_id</text>
+<text x="357" y="107.5" font-size="11" font-weight="700" fill="#4a1f9e">UQ</text>
+<text x="401" y="107.5" >username</text>
+<text x="401" y="130.5" >full_name</text>
+<text x="401" y="153.5" >password_hash</text>
+<text x="401" y="176.5" >role</text>
+</g>
+<g><rect x="345" y="245" width="230" height="111" fill="#fff" stroke="#1d2327" stroke-width="1.8"/><rect x="345.9" y="245.9" width="228.2" height="33" fill="#4a1f9e"/><path d="M345 279h230" stroke="#1d2327" stroke-width="1.8"/><text x="357" y="268" font-weight="700" font-size="17" fill="#fff">turnout</text>
+<text x="357" y="299.5" font-size="11" font-weight="700" fill="#4a1f9e">PK FK</text>
+<text x="401" y="299.5" font-weight="700">election_id</text>
+<text x="357" y="322.5" font-size="11" font-weight="700" fill="#4a1f9e">PK FK</text>
+<text x="401" y="322.5" font-weight="700">voter_id</text>
+<text x="401" y="345.5" >voted_at</text>
+</g>
+<g><rect x="650" y="30" width="230" height="203" fill="#fff" stroke="#1d2327" stroke-width="1.8"/><rect x="650.9" y="30.9" width="228.2" height="33" fill="#f8e07a"/><path d="M650 64h230" stroke="#1d2327" stroke-width="1.8"/><text x="662" y="53" font-weight="700" font-size="17" fill="#1d2327">elections</text>
+<text x="662" y="84.5" font-size="11" font-weight="700" fill="#4a1f9e">PK</text>
+<text x="706" y="84.5" font-weight="700">election_id</text>
+<text x="662" y="107.5" font-size="11" font-weight="700" fill="#4a1f9e">UQ</text>
+<text x="706" y="107.5" >title</text>
+<text x="706" y="130.5" >description</text>
+<text x="706" y="153.5" >opens_at</text>
+<text x="706" y="176.5" >closes_at</text>
+<text x="706" y="199.5" >published_at</text>
+<text x="662" y="222.5" font-size="11" font-weight="700" fill="#4a1f9e">FK</text>
+<text x="706" y="222.5" >created_by</text>
+</g>
+<g><rect x="650" y="300" width="230" height="134" fill="#fff" stroke="#1d2327" stroke-width="1.8"/><rect x="650.9" y="300.9" width="228.2" height="33" fill="#f8e07a"/><path d="M650 334h230" stroke="#1d2327" stroke-width="1.8"/><text x="662" y="323" font-weight="700" font-size="17" fill="#1d2327">positions</text>
+<text x="662" y="354.5" font-size="11" font-weight="700" fill="#4a1f9e">PK</text>
+<text x="706" y="354.5" font-weight="700">position_id</text>
+<text x="662" y="377.5" font-size="11" font-weight="700" fill="#4a1f9e">FK</text>
+<text x="706" y="377.5" >election_id</text>
+<text x="706" y="400.5" >title</text>
+<text x="706" y="423.5" >paper_order</text>
+</g>
+<g><rect x="945" y="30" width="225" height="88" fill="#fff" stroke="#1d2327" stroke-width="1.8"/><rect x="945.9" y="30.9" width="223.2" height="33" fill="#f8e07a"/><path d="M945 64h225" stroke="#1d2327" stroke-width="1.8"/><text x="957" y="53" font-weight="700" font-size="17" fill="#1d2327">symbols</text>
+<text x="957" y="84.5" font-size="11" font-weight="700" fill="#4a1f9e">PK</text>
+<text x="1001" y="84.5" font-weight="700">symbol_code</text>
+<text x="1001" y="107.5" >name</text>
+</g>
+<g><rect x="945" y="255" width="225" height="157" fill="#fff" stroke="#1d2327" stroke-width="1.8"/><rect x="945.9" y="255.9" width="223.2" height="33" fill="#f8e07a"/><path d="M945 289h225" stroke="#1d2327" stroke-width="1.8"/><text x="957" y="278" font-weight="700" font-size="17" fill="#1d2327">candidates</text>
+<text x="957" y="309.5" font-size="11" font-weight="700" fill="#4a1f9e">PK</text>
+<text x="1001" y="309.5" font-weight="700">candidate_id</text>
+<text x="957" y="332.5" font-size="11" font-weight="700" fill="#4a1f9e">FK</text>
+<text x="1001" y="332.5" >position_id</text>
+<text x="957" y="355.5" font-size="11" font-weight="700" fill="#4a1f9e">FK</text>
+<text x="1001" y="355.5" >voter_id</text>
+<text x="957" y="378.5" font-size="11" font-weight="700" fill="#4a1f9e">FK</text>
+<text x="1001" y="378.5" >symbol_code</text>
+<text x="1001" y="401.5" >pledge</text>
+</g>
+<g><rect x="945" y="530" width="225" height="88" fill="#fff" stroke="#1d2327" stroke-width="1.8"/><rect x="945.9" y="530.9" width="223.2" height="33" fill="#4a1f9e"/><path d="M945 564h225" stroke="#1d2327" stroke-width="1.8"/><text x="957" y="553" font-weight="700" font-size="17" fill="#fff">ballots</text>
+<text x="957" y="584.5" font-size="11" font-weight="700" fill="#4a1f9e">PK</text>
+<text x="1001" y="584.5" font-weight="700">ballot_id</text>
+<text x="957" y="607.5" font-size="11" font-weight="700" fill="#4a1f9e">FK</text>
+<text x="1001" y="607.5" >candidate_id</text>
+</g>
+<g><rect x="30" y="555" width="240" height="180" fill="#fff" stroke="#1d2327" stroke-width="1.8"/><rect x="30.9" y="555.9" width="238.2" height="33" fill="#b9d9f4"/><path d="M30 589h240" stroke="#1d2327" stroke-width="1.8"/><text x="42" y="578" font-weight="700" font-size="17" fill="#1d2327">audit_log</text>
+<text x="42" y="609.5" font-size="11" font-weight="700" fill="#4a1f9e">PK</text>
+<text x="86" y="609.5" font-weight="700">entry_id</text>
+<text x="86" y="632.5" >happened_at</text>
+<text x="86" y="655.5" >db_account, actor</text>
+<text x="86" y="678.5" >event, detail</text>
+<text x="86" y="701.5" >prev_hash</text>
+<text x="86" y="724.5" >entry_hash</text>
+</g>
+<g><rect x="345" y="555" width="230" height="111" fill="#fff" stroke="#1d2327" stroke-width="1.8"/><rect x="345.9" y="555.9" width="228.2" height="33" fill="#b9d9f4"/><path d="M345 589h230" stroke="#1d2327" stroke-width="1.8"/><text x="357" y="578" font-weight="700" font-size="17" fill="#1d2327">audit_head</text>
+<text x="357" y="609.5" font-size="11" font-weight="700" fill="#4a1f9e">PK</text>
+<text x="401" y="609.5" font-weight="700">head_id</text>
+<text x="401" y="632.5" >last_id</text>
+<text x="401" y="655.5" >last_hash</text>
+</g>
+<g><rect x="650" y="555" width="230" height="111" fill="#fff" stroke="#1d2327" stroke-width="1.8"/><rect x="650.9" y="555.9" width="228.2" height="33" fill="#b9d9f4"/><path d="M650 589h230" stroke="#1d2327" stroke-width="1.8"/><text x="662" y="578" font-weight="700" font-size="17" fill="#1d2327">login_failures</text>
+<text x="662" y="609.5" font-size="11" font-weight="700" fill="#4a1f9e">PK</text>
+<text x="706" y="609.5" font-weight="700">failure_id</text>
+<text x="706" y="632.5" >account</text>
+<text x="706" y="655.5" >failed_at</text>
+</g>
+<text x="345" y="382" text-anchor="start" fill="#4a1f9e" font-weight="700"><tspan x="345" dy="0">Who has voted.</tspan><tspan x="345" dy="20">Nothing about the choice.</tspan></text>
+<text x="945" y="644" text-anchor="start" fill="#4a1f9e" font-weight="700"><tspan x="945" dy="0">What was chosen.</tspan><tspan x="945" dy="20">Nothing about the voter.</tspan></text>
+<text x="30" y="759" font-size="14" fill="#4a5459">Each entry carries the hash of the one before it.</text>
+<text x="650" y="690" font-size="14" fill="#4a5459">Slows down password guessing.</text>
+<g font-size="13.500" fill="#4a5459"><path d="M650 789h44" stroke="#1d2327" stroke-width="1.800"/><path d="M658 782v14M681 789L694 781M681 789L694 797M681 789L694 789" stroke="#1d2327" stroke-width="1.800" fill="none"/><text x="706" y="794">one to many</text><text x="820" y="794"><tspan font-weight="700" fill="#4a1f9e">PK</tspan> primary key   <tspan font-weight="700" fill="#4a1f9e" dx="8">FK</tspan> foreign key   <tspan font-weight="700" fill="#4a1f9e" dx="8">UQ</tspan> unique</text></g>
+</svg>

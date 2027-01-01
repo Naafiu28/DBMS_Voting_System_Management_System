@@ -1,146 +1,93 @@
-<p align="center">
-  <img src="assets/images/hero-banner.png" alt="BallotGuard — DBMS Voting System Management System" width="100%" />
-</p>
+# BallotGuard
 
-<p align="center">
-  <img src="assets/badges/mysql.svg" alt="MySQL 8.0" />
-  <img src="assets/badges/postgres.svg" alt="PostgreSQL 15+" />
-  <img src="assets/badges/sqlite.svg" alt="SQLite 3" />
-  <img src="assets/badges/python.svg" alt="Python 3.10+" />
-  <img src="assets/badges/tests.svg" alt="pytest 8 passed" />
-  <img src="assets/badges/license.svg" alt="MIT License" />
-</p>
+A voting system for student elections, built as a database project. The rules live in **MySQL**: one vote for each student, a secret ballot, no early counting, and a log that shows tampering. The website in front of it is thin PHP that can only call procedures and read views.
 
-<p align="center">
-  <a href="https://naafiu28.github.io/DBMS_Voting_System_Management_System/"><strong>Live Demo (GitHub Pages) ↗</strong></a> •
-  <a href="#features">Features</a> •
-  <a href="#er-diagram--3nf-design">ER Diagram</a> •
-  <a href="#multi-dbms-support">MySQL / Postgres / SQLite</a> •
-  <a href="#quick-start">Quick Start</a> •
-  <a href="#testing--ci">Testing &amp; CI</a> •
-  <a href="docs/DATABASE_DESIGN.md">Database Design Doc</a>
-</p>
+**[Open the live page](https://naafiu28.github.io/DBMS_Voting_System_Management_System/)** and borrow a demo student. Sign the register, stamp your papers, drop them in the box, then [try to cheat](https://naafiu28.github.io/DBMS_Voting_System_Management_System/#/cheat).
 
----
+![Three coloured ballot papers with a violet stamp on each, next to a clear ballot box](docs/papers.webp)
 
-## Overview
+## What the database promises
 
-**BallotGuard — Voting System Management System** is a **Database Management Systems (DBMS)** university course project implementing a normalized **3NF/BCNF** election platform across **MySQL 8.0**, **PostgreSQL 15+**, and **SQLite 3** with a Python desktop GUI (**Tkinter**), command-line interface (**CLI**), and automated **pytest** verification.
+| Rule | What keeps it |
+| --- | --- |
+| One vote for each student | Primary key `(election_id, voter_id)` on `turnout` |
+| The vote is secret | `turnout` says who voted, `ballots` says what was chosen, and no column joins them |
+| A vote counts completely or not at all | One transaction in the procedure `cast_ballot` |
+| Voting only between opening and closing | Triggers that read the real clock, so `SET timestamp` doesn't help |
+| The box holds what the register says | A trigger refuses any paper that has no signature |
+| The ballot paper is the same for everyone | Triggers freeze positions and candidates after publishing |
+| No early counting | The view `v_results` has no rows until the election has closed |
+| What happened stays written down | Every entry in `audit_log` carries the SHA-256 of the one before it |
+| A bug in the website can't leak a vote | Its MySQL account can't read or write any private table |
 
-> **Why Multi-DBMS?** University courses commonly grade against **MySQL / XAMPP** or **PostgreSQL**, while automated grading and offline demos benefit from zero-setup **SQLite 3**. This repository ships feature-equivalent SQL scripts (tables, constraints, indexes, validation triggers, privacy-preserving audit triggers, and reporting views) for all three engines.
+These hold for someone typing SQL as root, too. [`web/attempts.json`](web/attempts.json) lists 17 ways to cheat with the exact reply from MySQL 8.4, and the tests run all of them.
 
----
+[docs/DESIGN.md](docs/DESIGN.md) explains the choices, the normal forms, and what the database can't protect against.
 
-## Features
+![Diagram of the tables](web/img/tables.svg)
 
-| Capability | Implementation |
-| :--- | :--- |
-| **3NF / BCNF Schema** | 7 normalized tables (`admins`, `elections`, `positions`, `voters`, `candidates`, `ballots`, `audit_logs`) with strict `FOREIGN KEY` cascades and `CHECK` constraints. |
-| **Double-Vote Prevention** | Composite `UNIQUE (position_id, voter_id)` constraint enforced directly by the database engine. |
-| **Integrity Triggers** | `BEFORE INSERT` trigger blocks voting when the election is not `ACTIVE`, voter is unverified, or position/candidate IDs mismatch. |
-| **Privacy-Preserving Audit Trail** | `AFTER INSERT` trigger records `BALLOT_CAST` and `VOTER_VERIFIED` events in `audit_logs` **without** leaking which candidate was chosen. |
-| **Dynamic Reporting Views** | `v_election_results` (counts & share %), `v_voter_turnout` (participation %), and `v_position_winners` (preserves ties). |
-| **ACID Transactions & Security** | `BEGIN IMMEDIATE` / `COMMIT` / `ROLLBACK`, 100% parameterized queries (SQL-injection safe), and salted **PBKDF2-HMAC-SHA256** password hashing. |
-| **Desktop GUI + CLI + CSV Export** | Tabbed Tkinter app (`gui.py`), `argparse` CLI (`cli.py`), and UTF-8 CSV results export (`src/reports.py`). |
+## Run it
 
----
+You need MySQL 8.0 or newer, or MariaDB 10.4 or newer (XAMPP has it), and PHP 8.1 or newer.
 
-## ER Diagram & 3NF Design
-
-<p align="center">
-  <img src="assets/images/er-diagram.png" alt="Normalized 3NF/BCNF ER Diagram" width="100%" />
-</p>
-
-See [`docs/DATABASE_DESIGN.md`](docs/DATABASE_DESIGN.md) for the full Mermaid ER diagram, functional dependency analysis, and 1NF → 2NF → 3NF → BCNF normalization proof.
-
----
-
-## Multi-DBMS Support
-
-| Database Engine | Schema File | Setup Command |
-| :--- | :--- | :--- |
-| **MySQL 8.0 / MariaDB** | [`sql/schema_mysql.sql`](sql/schema_mysql.sql) | `mysql -u root -p < sql/schema_mysql.sql` |
-| **PostgreSQL 15+** | [`sql/schema_postgresql.sql`](sql/schema_postgresql.sql) | `psql -d voting_db -f sql/schema_postgresql.sql` |
-| **SQLite 3** *(default runtime)* | [`sql/schema_sqlite.sql`](sql/schema_sqlite.sql) | `python cli.py seed` |
-
-See [`.env.example`](.env.example) for environment variable configuration across backends.
-
----
-
-## Demo Credentials (Offline Seeded Database)
-
-| Role | Identifier | Password | Notes |
-| :--- | :--- | :--- | :--- |
-| **Admin** | `admin` | `admin123` | Unlocks voter verification in Admin Console |
-| **Voter (Unvoted & Verified)** | `011221005` | `voter123` | Ready to cast fresh votes in all 3 positions |
-| **Voter (Already Voted)** | `011221001` | `voter123` | Triggers double-vote `UNIQUE` block demo |
-| **Voter (Unverified)** | `011221006` | `voter123` | Triggers `BEFORE INSERT` unverified block demo |
-
----
-
-## Quick Start
-
-### 1. Run via CLI
 ```bash
-git clone https://github.com/Naafiu28/DBMS-Voting-System-Management-System.git
-cd DBMS-Voting-System-Management-System
-
-python cli.py seed
-python cli.py results
-python cli.py turnout
-python cli.py winners
-python cli.py audit --limit 10
-python cli.py export-csv --out exports/election_results.csv
+mysql -u root -p < sql/install.sql
+php -S localhost:8000 -t web
 ```
 
-### 2. Launch the Desktop GUI
-```bash
-python gui.py
+Then open http://localhost:8000.
+
+**With XAMPP:** start Apache and MySQL, import `sql/install.sql` in phpMyAdmin, copy the `web` folder to `htdocs/voting` and open http://localhost/voting.
+
+The installer makes the database `voting_db` with 72 invented students, a finished election and an open one.
+
+| Who | Name | Password |
+| --- | --- | --- |
+| A student who can vote | `011221005` | `voter123` |
+| A student who has voted | `011221001` | `voter123` |
+| A student nobody has checked yet | `011221006` | `voter123` |
+| The chief officer | `admin` | `admin123` |
+| A polling officer | `officer` | `officer123` |
+
+Before you use it for real, leave out `03_history.sql` and `07_demo.sql`, add your own officers, and change the password in `sql/08_accounts.sql` and `web/config.php` (copy it from `config.example.php`).
+
+## The pages
+
+| The count, by hand | The attempts |
+| --- | --- |
+| ![Results page with tally marks in blue pen](docs/count.webp) | ![A page where SQL statements are refused](docs/cheat.webp) |
+
+Officers have a desk of their own: they check new students, prepare the papers, publish, compare signatures with papers, and read the log.
+
+GitHub Pages can't run MySQL, so the live page uses a copy of the rules in JavaScript ([`web/js/engine.js`](web/js/engine.js)). To keep the copy honest, [one test](tests/contract.test.mjs) sends the same 115 requests to the copy and, through PHP, to a real MySQL server. Every answer has to be equal.
+
+## What is where
+
+```
+sql/01_tables.sql       tables, keys and checks
+sql/02_functions.sql    the clock, random ids, the log's fingerprint
+sql/03_history.sql      demo data and last year's election
+sql/04_rules.sql        triggers
+sql/05_procedures.sql   everything the website can do
+sql/06_views.sql        everything the website can read
+sql/07_demo.sql         this year's election, made with the procedures
+sql/08_accounts.sql     the website's limited account
+sql/install.sql         all of the above in one file, made by tools/join-sql.mjs
+web/                    the website: api.php, and plain HTML, CSS and JavaScript
+tests/                  database, contract and browser tests
 ```
 
-### 3. Run Automated Tests
+## Tests
+
+Every push runs on MySQL 8.4 and 8.0 and on MariaDB 10.4 and 11. The tests install the database, try the 17 attempts as root, let 16 students vote at the same moment, remove triggers and tamper with the log to see that it shows, and walk through the pages in a real browser.
+
+To run them on your own server (they drop and rebuild `voting_db`):
+
 ```bash
-python -m pytest tests -v
-```
-
----
-
-## Testing & CI
-
-Verified locally on Python 3.14 (`8 passed in 2.90s`) and automated via [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
-- Salted PBKDF2 hashing & constant-time verification
-- Idempotent demo seeding & SQL reporting views
-- `UNIQUE (position_id, voter_id)` double-vote blocking
-- `BEFORE INSERT` trigger blocking unverified voters, closed elections & mismatched foreign keys
-- Atomic transaction rollback & `ON DELETE CASCADE` integrity
-- Audit-log privacy (no candidate identity leaked)
-- SQL-injection resistance
-- Tie-preserving winners view, CSV export & CLI smoke test
-
----
-
-## Project Structure
-
-```text
-DBMS-Voting-System-Management-System/
-├── sql/
-│   ├── schema_mysql.sql         # MySQL 8.0 / InnoDB schema, triggers & views
-│   ├── schema_postgresql.sql    # PostgreSQL 15+ schema, PL/pgSQL triggers & views
-│   ├── schema_sqlite.sql        # SQLite 3 schema, triggers, indexes & views
-│   └── seed_sample.sql          # Sample student council election metadata
-├── src/
-│   ├── auth.py                  # Salted PBKDF2-HMAC-SHA256 hashing & verification
-│   ├── db.py                    # SQLite connection manager, init, seed & ACID txn helper
-│   ├── voting_service.py        # Parameterized CRUD, ballot casting & view queries
-│   └── reports.py               # CSV export & aligned ASCII tally formatter
-├── cli.py                       # Argparse CLI (init/seed/results/turnout/winners/audit/vote)
-├── gui.py                       # Tabbed Tkinter desktop portal (Voter/Results/Admin/Audit)
-├── tests/test_dbms_voting.py    # 8 pytest tests verifying DBMS invariants
-├── docs/DATABASE_DESIGN.md      # Mermaid ER diagram & 3NF/BCNF normalization proof
-├── assets/                      # Hero banner, ER diagram PNG & SVG badges
-└── .github/                     # CI workflow, issue templates & PR template
+DB_CLIENT="mysql -uroot -pYOURS" DB_CLIENT_APP="mysql -uballotguard -pballotguard" node --test tests/database.test.mjs
+node --test tests/contract.test.mjs
 ```
 
 ## License
 
-Released under the [MIT License](LICENSE).
+[MIT](LICENSE). The typefaces [Besley](web/fonts/OFL-Besley.txt) and [Libre Franklin](web/fonts/OFL-LibreFranklin.txt) are under the SIL Open Font License, and [three.js](web/vendor/three/LICENSE) is under MIT.
