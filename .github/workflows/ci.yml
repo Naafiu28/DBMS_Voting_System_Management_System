@@ -1,32 +1,61 @@
-name: Python CI (pytest)
+name: Tests
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test:
+  database:
+    name: ${{ matrix.image }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: 'mysql:8.4', client: mysql }
+          - { image: 'mysql:8.0', client: mysql }
+          - { image: 'mariadb:10.4', client: mysql } # the version inside XAMPP
+          - { image: 'mariadb:11', client: mariadb }
+    services:
+      db:
+        image: ${{ matrix.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+    env:
+      DB_CLIENT: docker exec -i ${{ job.services.db.id }} ${{ matrix.client }} -uroot -proot
+      DB_CLIENT_APP: docker exec -i ${{ job.services.db.id }} ${{ matrix.client }} -uballotguard -pballotguard
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install pytest
-        run: python -m pip install --upgrade pip pytest
-
-      - name: Run DBMS pytest suite
-        run: python -m pytest tests -v
-
-      - name: CLI smoke test (init/seed/results/winners)
+      - uses: actions/checkout@v4
+      - name: Wait for the server
         run: |
-          python cli.py --db /tmp/ci_voting.db seed
-          python cli.py --db /tmp/ci_voting.db results
-          python cli.py --db /tmp/ci_voting.db turnout
-          python cli.py --db /tmp/ci_voting.db winners
+          for i in $(seq 60); do
+            docker exec ${{ job.services.db.id }} ${{ matrix.client }} -h127.0.0.1 -uroot -proot -e 'SELECT VERSION()' 2>/dev/null && exit 0
+            sleep 2
+          done
+          docker logs ${{ job.services.db.id }}; exit 1
+      - name: install.sql is up to date
+        run: node tools/join-sql.mjs --check
+      - name: The rules hold
+        run: node --test --test-reporter=spec tests/database.test.mjs
+      - name: Start the website
+        run: |
+          php -v && php -m | grep -i pdo_mysql
+          sed "s/'localhost'/'%'/g" sql/08_accounts.sql | $DB_CLIENT
+          php -S 127.0.0.1:8080 -t web > php.log 2>&1 &
+          sleep 1
+          curl -s '127.0.0.1:8080/api.php?do=hello' | head -c 300
+      - name: The demo and the real server agree
+        run: API_URL=http://127.0.0.1:8080/api.php node --test --test-reporter=spec tests/contract.test.mjs
+      - name: PHP log
+        if: failure()
+        run: grep -v Accepted php.log | grep -v Closing | tail -40
