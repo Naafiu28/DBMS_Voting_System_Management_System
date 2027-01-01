@@ -1,22 +1,22 @@
-name: Bug Report
-description: Report a bug in BallotGuard DBMS Voting System
-labels: [ bug ]
+name: Something is wrong
+description: The database or the website did something it shouldn't
+labels: [bug]
 body:
   - type: textarea
-    id: description
+    id: what
     attributes:
-      label: What happened?
-      description: Describe the issue and expected SQL/app behavior.
+      label: What happened, and what did you expect?
     validations:
       required: true
-  - type: input
-    id: backend
-    attributes:
-      label: Database backend
-      placeholder: MySQL 8.0 / PostgreSQL 15 / SQLite 3
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce
-      validations:
-        required: true
+      label: Steps or SQL to see it again
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: Database version
+      description: The answer to SELECT VERSION();
+      placeholder: 8.4.3 or 10.4.32-MariaDB

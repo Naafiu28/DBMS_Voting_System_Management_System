@@ -1,9 +1,8 @@
 # Contributing
 
-Contributions to **BallotGuard — DBMS Voting System Management System** are welcome!
+1. Change the numbered files in `sql/`, then run `node tools/join-sql.mjs` to rebuild `sql/install.sql`.
+2. If a rule changes, change it in `web/js/engine.js` too. `tests/contract.test.mjs` fails when the two disagree.
+3. A new rule needs a line in `web/attempts.json` that tries to break it.
+4. Everything has to work on MySQL 8.0 and on MariaDB 10.4, which is what XAMPP installs.
 
-## Guidelines
-1. Keep database changes synchronized across `sql/schema_mysql.sql`, `sql/schema_postgresql.sql`, and `sql/schema_sqlite.sql`.
-2. Use parameterized queries everywhere and wrap multi-step writes in `transaction(conn)`.
-3. Never commit plaintext passwords, `.env` files, or `.db` runtime artifacts.
-4. Run `pytest tests -v` before opening a pull request.
+`node --test tests/contract.test.mjs` needs nothing but Node. The README says how to run the other tests.

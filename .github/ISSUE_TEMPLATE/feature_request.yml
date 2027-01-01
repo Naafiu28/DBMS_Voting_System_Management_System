@@ -1,15 +1,14 @@
-name: Feature Request
-description: Propose a DBMS enhancement, query view, or UI feature
-labels: [ enhancement ]
+name: An idea
+description: Something the voting system should do
+labels: [enhancement]
 body:
   - type: textarea
-    id: summary
+    id: idea
     attributes:
-      label: Feature description
-      validations:
-        required: true
+      label: What should it do, and for whom?
+    validations:
+      required: true
   - type: textarea
-    id: schema
+    id: rule
     attributes:
-      label: Schema / SQL impact
-      description: Optional table, trigger, index, or view updates.
+      label: Does it need a new table or rule?

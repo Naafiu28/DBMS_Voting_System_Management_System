@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.sql linguist-detectable=true linguist-language=SQL
+web/vendor/** linguist-vendored
+sql/install.sql linguist-generated
+*.woff2 binary
+*.webp binary
