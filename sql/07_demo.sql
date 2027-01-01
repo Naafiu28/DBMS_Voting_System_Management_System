@@ -3,6 +3,7 @@
 -- Made the same way an officer makes one on the website, so if this file runs,
 -- the procedures work. It opened two days ago and closes in two weeks.
 
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE voting_db;
 
 CALL new_election(1,

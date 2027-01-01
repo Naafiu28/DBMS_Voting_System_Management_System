@@ -1,5 +1,6 @@
 -- BallotGuard 2 of 8: small helpers that the rules use
 
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE voting_db;
 
 DELIMITER //

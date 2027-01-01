@@ -11,7 +11,7 @@
 -- (the state of an election, the count, the turnout) is worked out, not stored.
 -- All times are in UTC.
 
-SET NAMES utf8mb4;
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 SET SESSION sql_mode = 'STRICT_ALL_TABLES,ONLY_FULL_GROUP_BY,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';
 
 -- This stops on purpose if the database is already there, so that running the
@@ -183,6 +183,7 @@ CREATE TABLE truncate_guard (
 
 -- BallotGuard 2 of 8: small helpers that the rules use
 
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE voting_db;
 
 DELIMITER //
@@ -262,6 +263,7 @@ DELIMITER ;
 -- For a real election, leave out this file and 07_demo.sql, and add your own
 -- departments, symbols and officers.
 
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE voting_db;
 
 INSERT INTO departments (dept_code, name) VALUES
@@ -426,6 +428,7 @@ SELECT random_id(), r.candidate_id
 -- These triggers hold no matter who is asking: the website, phpMyAdmin or
 -- someone typing SQL as root.
 
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE voting_db;
 
 DELIMITER //
@@ -727,6 +730,7 @@ INSERT INTO audit_log (actor, event, detail) VALUES ('installer', 'LOG STARTED',
 -- The website never writes to a table. It calls these, and they change tables
 -- in one step or not at all.
 
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE voting_db;
 
 DELIMITER //
@@ -975,11 +979,13 @@ DELIMITER ;
 
 -- BallotGuard 6 of 8: what the website is allowed to read
 
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE voting_db;
 
+-- The COLLATE makes "state = 'OPEN'" work from every kind of connection.
 CREATE VIEW v_elections AS
 SELECT e.election_id, e.title, e.description, e.opens_at, e.closes_at,
-       election_state(e.published_at, e.opens_at, e.closes_at) AS state,
+       election_state(e.published_at, e.opens_at, e.closes_at) COLLATE utf8mb4_unicode_ci AS state,
        (SELECT COUNT(*) FROM positions p WHERE p.election_id = e.election_id) AS papers,
        (SELECT COUNT(*) FROM turnout t WHERE t.election_id = e.election_id) AS voted,
        (SELECT COUNT(*) FROM voters v WHERE v.verified_at < e.closes_at) AS can_vote
@@ -1066,6 +1072,7 @@ SELECT h.last_id AS written,
 -- Made the same way an officer makes one on the website, so if this file runs,
 -- the procedures work. It opened two days ago and closes in two weeks.
 
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE voting_db;
 
 CALL new_election(1,
@@ -1130,6 +1137,7 @@ DROP PROCEDURE demo_votes;
 --
 -- Change the password here and in web/config.php before real use.
 
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE voting_db;
 
 CREATE USER IF NOT EXISTS 'ballotguard'@'localhost' IDENTIFIED BY 'ballotguard';

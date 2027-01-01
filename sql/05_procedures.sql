@@ -3,6 +3,7 @@
 -- The website never writes to a table. It calls these, and they change tables
 -- in one step or not at all.
 
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE voting_db;
 
 DELIMITER //
