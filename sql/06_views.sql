@@ -1,10 +1,12 @@
 -- BallotGuard 6 of 8: what the website is allowed to read
 
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE voting_db;
 
+-- The COLLATE makes "state = 'OPEN'" work from every kind of connection.
 CREATE VIEW v_elections AS
 SELECT e.election_id, e.title, e.description, e.opens_at, e.closes_at,
-       election_state(e.published_at, e.opens_at, e.closes_at) AS state,
+       election_state(e.published_at, e.opens_at, e.closes_at) COLLATE utf8mb4_unicode_ci AS state,
        (SELECT COUNT(*) FROM positions p WHERE p.election_id = e.election_id) AS papers,
        (SELECT COUNT(*) FROM turnout t WHERE t.election_id = e.election_id) AS voted,
        (SELECT COUNT(*) FROM voters v WHERE v.verified_at < e.closes_at) AS can_vote

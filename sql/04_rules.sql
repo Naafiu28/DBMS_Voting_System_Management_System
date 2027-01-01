@@ -3,6 +3,7 @@
 -- These triggers hold no matter who is asking: the website, phpMyAdmin or
 -- someone typing SQL as root.
 
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE voting_db;
 
 DELIMITER //

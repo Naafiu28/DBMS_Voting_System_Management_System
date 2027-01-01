@@ -7,6 +7,7 @@
 -- For a real election, leave out this file and 07_demo.sql, and add your own
 -- departments, symbols and officers.
 
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE voting_db;
 
 INSERT INTO departments (dept_code, name) VALUES

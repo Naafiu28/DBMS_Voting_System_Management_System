@@ -5,6 +5,7 @@
 --
 -- Change the password here and in web/config.php before real use.
 
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE voting_db;
 
 CREATE USER IF NOT EXISTS 'ballotguard'@'localhost' IDENTIFIED BY 'ballotguard';
