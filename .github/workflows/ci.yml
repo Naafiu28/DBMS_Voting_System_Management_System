@@ -31,15 +31,16 @@ jobs:
         env:
           MYSQL_ROOT_PASSWORD: root
         ports: ['3306:3306']
-    env:
-      DB_CLIENT: docker exec -i ${{ job.services.db.id }} ${{ matrix.client }} -uroot -proot
-      DB_CLIENT_APP: docker exec -i ${{ job.services.db.id }} ${{ matrix.client }} -uballotguard -pballotguard
     steps:
       - uses: actions/checkout@v4
       - name: Wait for the server
+        env:
+          CLIENT: docker exec -i ${{ job.services.db.id }} ${{ matrix.client }}
         run: |
+          echo "DB_CLIENT=$CLIENT -uroot -proot" >> "$GITHUB_ENV"
+          echo "DB_CLIENT_APP=$CLIENT -uballotguard -pballotguard" >> "$GITHUB_ENV"
           for i in $(seq 60); do
-            docker exec ${{ job.services.db.id }} ${{ matrix.client }} -h127.0.0.1 -uroot -proot -e 'SELECT VERSION()' 2>/dev/null && exit 0
+            $CLIENT -h127.0.0.1 -uroot -proot -e 'SELECT VERSION()' 2>/dev/null && exit 0
             sleep 2
           done
           docker logs ${{ job.services.db.id }}; exit 1
