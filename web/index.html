@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-server="demo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BallotGuard: a secret ballot kept by MySQL</title>
+<meta name="description" content="A student council voting system whose rules live in MySQL. Sign the register, stamp your papers, drop them in the box, then try to cheat.">
+<meta name="theme-color" content="#eef2ec">
+<link rel="canonical" href="https://naafiu28.github.io/DBMS_Voting_System_Management_System/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BallotGuard: a secret ballot kept by MySQL">
+<meta property="og:description" content="Sign the register, stamp your papers, drop them in the box, then try to cheat.">
+<meta property="og:url" content="https://naafiu28.github.io/DBMS_Voting_System_Management_System/">
+<meta property="og:image" content="https://naafiu28.github.io/DBMS_Voting_System_Management_System/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/besley.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#/"><img src="img/icon.svg" width="34" height="34" alt="">BallotGuard</a>
+  <nav aria-label="Main">
+    <a href="#/" data-page="vote">Vote</a>
+    <a href="#/results" data-page="results">Results</a>
+    <a href="#/cheat" data-page="cheat">Try to cheat</a>
+    <a href="#/database" data-page="database">Database</a>
+    <a href="#/desk" data-page="desk">Officers</a>
+  </nav>
+  <div id="who" class="who"></div>
+</header>
+<main id="view" tabindex="-1">
+  <noscript><p class="plain">This page needs JavaScript. The project itself is MySQL: <a href="https://github.com/Naafiu28/DBMS_Voting_System_Management_System">read the source on GitHub</a>.</p></noscript>
+</main>
+<footer class="foot">
+  <p id="about"></p>
+  <p><a href="https://github.com/Naafiu28/DBMS_Voting_System_Management_System">Source code on GitHub</a></p>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

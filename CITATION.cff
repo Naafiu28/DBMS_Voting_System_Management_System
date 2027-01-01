@@ -1,18 +1,11 @@
 cff-version: 1.2.0
-message: "If you reference this DBMS Voting System coursework project, please cite it as below."
-title: "BallotGuard — DBMS Voting System Management System"
-version: 1.0.0
-date-released: 2026-12-29
+message: "If you use this project, please cite it as below."
+title: "BallotGuard: a secret ballot kept by MySQL"
+version: 2.0.0
+date-released: 2027-01-01
 authors:
   - alias: Naafiu28
 license: MIT
-repository-code: "https://github.com/Naafiu28/DBMS-Voting-System-Management-System"
-keywords:
-  - dbms
-  - mysql
-  - postgresql
-  - sqlite
-  - voting-system
-  - 3nf
-  - triggers
-  - python
+repository-code: "https://github.com/Naafiu28/DBMS_Voting_System_Management_System"
+url: "https://naafiu28.github.io/DBMS_Voting_System_Management_System/"
+keywords: [mysql, mariadb, database-design, triggers, stored-procedures, normalization, voting-system, php]

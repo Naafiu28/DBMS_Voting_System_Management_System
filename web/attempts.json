@@ -1,0 +1,122 @@
+[
+  {
+    "title": "Change someone's vote",
+    "sql": "UPDATE ballots SET candidate_id = 14 WHERE candidate_id = 13;",
+    "code": 1644, "state": "45000",
+    "reply": "A paper in the box cannot be changed",
+    "by": "Trigger on ballots, before UPDATE"
+  },
+  {
+    "title": "Take papers out of the box",
+    "sql": "DELETE FROM ballots WHERE candidate_id = 14;",
+    "code": 1644, "state": "45000",
+    "reply": "A paper cannot be taken out of the box",
+    "by": "Trigger on ballots, before DELETE"
+  },
+  {
+    "title": "Empty the whole box",
+    "sql": "TRUNCATE TABLE ballots;",
+    "code": 1701, "state": "42000",
+    "reply": "Cannot truncate a table referenced in a foreign key constraint (`voting_db`.`truncate_guard`, CONSTRAINT `fk_guard_ballot`)",
+    "by": "TRUNCATE skips triggers, so an empty table with a foreign key stands in the way"
+  },
+  {
+    "title": "Stuff the box",
+    "sql": "INSERT INTO ballots (ballot_id, candidate_id) VALUES (random_id(), 13);",
+    "code": 1644, "state": "45000",
+    "reply": "There would be more papers in the box than signatures in the register",
+    "by": "Trigger on ballots, before INSERT"
+  },
+  {
+    "title": "Vote twice",
+    "sql": "CALL cast_ballot(1, 2, '[13, 16, 18]');",
+    "code": 1644, "state": "45000",
+    "reply": "You have already voted in this election",
+    "by": "Primary key (election_id, voter_id) on turnout"
+  },
+  {
+    "title": "Mark two lines on one paper",
+    "sql": "CALL cast_ballot(5, 2, '[13, 14, 18]');",
+    "code": 1644, "state": "45000",
+    "reply": "Put exactly one mark on every paper",
+    "by": "cast_ballot rolls back the signature too"
+  },
+  {
+    "title": "Vote before an officer has checked you",
+    "sql": "CALL cast_ballot(6, 2, '[13, 16, 18]');",
+    "code": 1644, "state": "45000",
+    "reply": "An officer has to check this student before they can vote",
+    "by": "Trigger on turnout, before INSERT"
+  },
+  {
+    "title": "Vote after closing time",
+    "sql": "CALL cast_ballot(5, 1, '[2, 5, 8]');",
+    "code": 1644, "state": "45000",
+    "reply": "Voting has ended",
+    "by": "Trigger on turnout, before INSERT"
+  },
+  {
+    "title": "Turn back the clock, then vote",
+    "sql": "SET timestamp = UNIX_TIMESTAMP() - 364 * 86400;\nSET time_zone = '-12:00';\nCALL cast_ballot(5, 1, '[2, 5, 8]');",
+    "code": 1644, "state": "45000",
+    "reply": "Voting has ended",
+    "by": "utc_now() reads SYSDATE(), which SET timestamp can't move"
+  },
+  {
+    "title": "Swap a candidate after publishing",
+    "sql": "UPDATE candidates SET voter_id = 20 WHERE candidate_id = 14;",
+    "code": 1644, "state": "45000",
+    "reply": "The ballot papers are final once the election is published",
+    "by": "Trigger on candidates, before UPDATE"
+  },
+  {
+    "title": "Keep voting open another week",
+    "sql": "UPDATE elections SET closes_at = closes_at + INTERVAL 7 DAY\n WHERE election_id = 2;",
+    "code": 1644, "state": "45000",
+    "reply": "This election has started, so nothing about it can change",
+    "by": "Trigger on elections, before UPDATE"
+  },
+  {
+    "title": "Cross a name off the register",
+    "sql": "DELETE FROM turnout WHERE voter_id = 1;",
+    "code": 1644, "state": "45000",
+    "reply": "The signed register cannot be changed",
+    "by": "Trigger on turnout, before DELETE"
+  },
+  {
+    "title": "Delete a student who voted",
+    "sql": "DELETE FROM voters WHERE voter_id = 1;",
+    "code": 1451, "state": "23000",
+    "reply": "Cannot delete or update a parent row: a foreign key constraint fails (`voting_db`.`turnout`, CONSTRAINT `fk_turnout_voter` FOREIGN KEY (`voter_id`) REFERENCES `voters` (`voter_id`))",
+    "by": "Foreign key from turnout to voters"
+  },
+  {
+    "title": "Rewrite the log",
+    "sql": "UPDATE audit_log SET actor = 'nobody' WHERE entry_id = 5;",
+    "code": 1644, "state": "45000",
+    "reply": "The log can only be added to",
+    "by": "Trigger on audit_log, before UPDATE"
+  },
+  {
+    "title": "Find out who voted for whom",
+    "sql": "SELECT voter_id, candidate_id FROM ballots;",
+    "code": 1054, "state": "42S22",
+    "reply": "Unknown column 'voter_id' in 'field list'",
+    "by": "The table has no such column, so there is nothing to find"
+  },
+  {
+    "title": "Look at the count early",
+    "sql": "SELECT candidate_name, votes FROM v_results WHERE election_id = 2;",
+    "code": null, "state": null,
+    "reply": "Empty set",
+    "by": "v_results has no rows until the closing time"
+  },
+  {
+    "title": "Read the box with the website's account",
+    "as": "ballotguard",
+    "sql": "SELECT * FROM ballots;",
+    "code": 1142, "state": "42000",
+    "reply": "SELECT command denied to user 'ballotguard'@'localhost' for table 'ballots'",
+    "by": "The account may read ten views and lists, and no private table"
+  }
+]
