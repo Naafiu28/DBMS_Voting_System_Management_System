@@ -92,6 +92,20 @@ describe('the database', { skip: !hasDatabase && 'set DB_CLIENT to run these', c
     assert.deepEqual([check.broken, check.end_matches], ['0', '1']);
   });
 
+  test('officers and students working at the same moment don\'t get in each other\'s way', async () => {
+    const work = await Promise.all([
+      run('CALL check_student(2, 6)'), run('CALL check_student(2, 67)'), run('CALL check_student(2, 72)'),
+      run("CALL register_voter('011231001', 'Mou Ahsan', 'mou@example.edu', 'CSE', '-')"),
+      run("CALL register_voter('011231002', 'Rony Dutta', 'rony@example.edu', 'EEE', '-')"),
+      run("CALL new_election(2, 'Debate club', '', '2040-01-01 04:00:00', '2040-01-02 04:00:00')"),
+      ...[36, 38, 40, 43, 45, 46].map((id) => run(`CALL cast_ballot(${id}, 2, '[13, 17, 19]')`)),
+    ]);
+    for (const one of work) assert.equal(one.error, null, one.raw);
+    const [check] = await ask('SELECT CAST(written AS SIGNED) - found AS missing, broken, end_matches FROM v_audit_check');
+    assert.deepEqual(check, { missing: '0', broken: '0', end_matches: '1' });
+    assert.equal((await ask("SELECT actor FROM audit_log WHERE event = 'STUDENT CHECKED' AND actor = 'officer'")).length, 3);
+  });
+
   test('a changed log entry shows, even when someone removes the trigger first', async () => {
     await ask(`DROP TRIGGER audit_log_before_update;
                UPDATE audit_log SET actor = 'nobody' WHERE entry_id = 5;`);

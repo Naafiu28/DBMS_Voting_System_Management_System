@@ -8,6 +8,17 @@ USE voting_db;
 
 DELIMITER //
 
+-- Every change is logged, and the log is a chain, so changes have to queue up.
+-- Each procedure takes its place in the queue before it looks at anything. That
+-- way it always decides on the newest data, and two of them can't deadlock.
+CREATE PROCEDURE take_turn()
+    MODIFIES SQL DATA
+BEGIN
+    DECLARE v_last_id BIGINT UNSIGNED;
+    START TRANSACTION;
+    SELECT last_id INTO v_last_id FROM audit_head WHERE head_id = 1 FOR UPDATE;
+END//
+
 -- Signing in -----------------------------------------------------------------
 
 CREATE PROCEDURE refuse_if_locked(IN p_account VARCHAR(60))
@@ -53,6 +64,13 @@ CREATE PROCEDURE register_voter(IN p_student_code VARCHAR(20), IN p_full_name VA
                                 IN p_dept_code VARCHAR(8), IN p_password_hash VARCHAR(255))
     MODIFIES SQL DATA
 BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    CALL take_turn();
     IF p_student_code NOT REGEXP '^[0-9]{9}$' THEN CALL refuse('A student ID has 9 digits'); END IF;
     IF CHAR_LENGTH(TRIM(p_full_name)) < 3 THEN CALL refuse('Write your full name'); END IF;
     IF p_email NOT LIKE '_%@_%._%' THEN CALL refuse('Write your email address, like name@example.edu'); END IF;
@@ -67,6 +85,7 @@ BEGIN
     END IF;
     INSERT INTO voters (student_code, full_name, email, dept_code, password_hash)
     VALUES (p_student_code, TRIM(p_full_name), LOWER(TRIM(p_email)), p_dept_code, p_password_hash);
+    COMMIT;
 END//
 
 -- Voting ---------------------------------------------------------------------
@@ -100,7 +119,7 @@ BEGIN
         RESIGNAL;
     END;
 
-    START TRANSACTION;
+    CALL take_turn();
 
     INSERT INTO turnout (election_id, voter_id) VALUES (p_election_id, p_voter_id);
 
@@ -128,12 +147,13 @@ END//
 
 -- Running an election --------------------------------------------------------
 
+-- Opens the transaction that the procedures below commit or roll back.
 CREATE PROCEDURE act_as(IN p_officer_id INT UNSIGNED, IN p_chief_only BOOLEAN)
-    READS SQL DATA
+    MODIFIES SQL DATA
 BEGIN
     DECLARE v_role VARCHAR(10);
 
-    SET @ballotguard_officer = NULL;
+    CALL take_turn();
     SELECT role INTO v_role FROM officers WHERE officer_id = p_officer_id;
     IF v_role IS NULL THEN CALL refuse('Only an officer can do this'); END IF;
     IF p_chief_only AND v_role <> 'CHIEF' THEN CALL refuse('Only the chief officer can do this'); END IF;
@@ -143,9 +163,17 @@ END//
 CREATE PROCEDURE check_student(IN p_officer_id INT UNSIGNED, IN p_voter_id INT UNSIGNED)
     MODIFIES SQL DATA
 BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SET @ballotguard_officer = NULL;
+        RESIGNAL;
+    END;
+
     CALL act_as(p_officer_id, FALSE);
     IF NOT EXISTS (SELECT 1 FROM voters WHERE voter_id = p_voter_id) THEN CALL refuse('There is no such student'); END IF;
     UPDATE voters SET verified_at = utc_now() WHERE voter_id = p_voter_id AND verified_at IS NULL;
+    COMMIT;
     SET @ballotguard_officer = NULL;
 END//
 
@@ -153,6 +181,13 @@ CREATE PROCEDURE new_election(IN p_officer_id INT UNSIGNED, IN p_title VARCHAR(1
                               IN p_opens_at DATETIME, IN p_closes_at DATETIME)
     MODIFIES SQL DATA
 BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SET @ballotguard_officer = NULL;
+        RESIGNAL;
+    END;
+
     CALL act_as(p_officer_id, FALSE);
     IF CHAR_LENGTH(TRIM(p_title)) < 3 THEN CALL refuse('Give the election a name'); END IF;
     IF p_opens_at IS NULL OR p_closes_at IS NULL OR p_closes_at <= p_opens_at THEN
@@ -163,6 +198,7 @@ BEGIN
     END IF;
     INSERT INTO elections (title, description, opens_at, closes_at, created_by)
     VALUES (TRIM(p_title), TRIM(p_description), p_opens_at, p_closes_at, p_officer_id);
+    COMMIT;
     SET @ballotguard_officer = NULL;
     SELECT election_id AS id FROM elections WHERE title = TRIM(p_title);
 END//
@@ -172,6 +208,13 @@ CREATE PROCEDURE new_position(IN p_officer_id INT UNSIGNED, IN p_election_id INT
 BEGIN
     DECLARE v_order INT;
 
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SET @ballotguard_officer = NULL;
+        RESIGNAL;
+    END;
+
     CALL act_as(p_officer_id, FALSE);
     IF CHAR_LENGTH(TRIM(p_title)) < 3 THEN CALL refuse('Give the position a name'); END IF;
     IF EXISTS (SELECT 1 FROM positions WHERE election_id = p_election_id AND title = TRIM(p_title)) THEN
@@ -179,6 +222,7 @@ BEGIN
     END IF;
     SELECT COALESCE(MAX(paper_order), 0) + 1 INTO v_order FROM positions WHERE election_id = p_election_id;
     INSERT INTO positions (election_id, title, paper_order) VALUES (p_election_id, TRIM(p_title), v_order);
+    COMMIT;
     SET @ballotguard_officer = NULL;
     SELECT position_id AS id FROM positions WHERE election_id = p_election_id AND title = TRIM(p_title);
 END//
@@ -188,6 +232,13 @@ CREATE PROCEDURE new_candidate(IN p_officer_id INT UNSIGNED, IN p_position_id IN
     MODIFIES SQL DATA
 BEGIN
     DECLARE v_voter_id INT UNSIGNED;
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SET @ballotguard_officer = NULL;
+        RESIGNAL;
+    END;
 
     CALL act_as(p_officer_id, FALSE);
     SELECT voter_id INTO v_voter_id FROM voters WHERE student_code = p_student_code;
@@ -200,6 +251,7 @@ BEGIN
     END IF;
     INSERT INTO candidates (position_id, voter_id, symbol_code, pledge)
     VALUES (p_position_id, v_voter_id, p_symbol_code, TRIM(p_pledge));
+    COMMIT;
     SET @ballotguard_officer = NULL;
     SELECT candidate_id AS id FROM candidates WHERE position_id = p_position_id AND voter_id = v_voter_id;
 END//
@@ -207,25 +259,49 @@ END//
 CREATE PROCEDURE remove_position(IN p_officer_id INT UNSIGNED, IN p_position_id INT UNSIGNED)
     MODIFIES SQL DATA
 BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SET @ballotguard_officer = NULL;
+        RESIGNAL;
+    END;
+
     CALL act_as(p_officer_id, FALSE);
     DELETE FROM positions WHERE position_id = p_position_id;
+    COMMIT;
     SET @ballotguard_officer = NULL;
 END//
 
 CREATE PROCEDURE remove_candidate(IN p_officer_id INT UNSIGNED, IN p_candidate_id INT UNSIGNED)
     MODIFIES SQL DATA
 BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SET @ballotguard_officer = NULL;
+        RESIGNAL;
+    END;
+
     CALL act_as(p_officer_id, FALSE);
     DELETE FROM candidates WHERE candidate_id = p_candidate_id;
+    COMMIT;
     SET @ballotguard_officer = NULL;
 END//
 
 CREATE PROCEDURE publish_election(IN p_officer_id INT UNSIGNED, IN p_election_id INT UNSIGNED)
     MODIFIES SQL DATA
 BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SET @ballotguard_officer = NULL;
+        RESIGNAL;
+    END;
+
     CALL act_as(p_officer_id, TRUE);
     IF NOT is_draft(p_election_id) THEN CALL refuse('This election is not a draft'); END IF;
     UPDATE elections SET published_at = utc_now() WHERE election_id = p_election_id;
+    COMMIT;
     SET @ballotguard_officer = NULL;
 END//
 
@@ -233,17 +309,33 @@ END//
 CREATE PROCEDURE withdraw_election(IN p_officer_id INT UNSIGNED, IN p_election_id INT UNSIGNED)
     MODIFIES SQL DATA
 BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SET @ballotguard_officer = NULL;
+        RESIGNAL;
+    END;
+
     CALL act_as(p_officer_id, TRUE);
     IF is_draft(p_election_id) THEN CALL refuse('This election is still a draft'); END IF;
     UPDATE elections SET published_at = NULL WHERE election_id = p_election_id;
+    COMMIT;
     SET @ballotguard_officer = NULL;
 END//
 
 CREATE PROCEDURE delete_election(IN p_officer_id INT UNSIGNED, IN p_election_id INT UNSIGNED)
     MODIFIES SQL DATA
 BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SET @ballotguard_officer = NULL;
+        RESIGNAL;
+    END;
+
     CALL act_as(p_officer_id, TRUE);
     DELETE FROM elections WHERE election_id = p_election_id;
+    COMMIT;
     SET @ballotguard_officer = NULL;
 END//
 
