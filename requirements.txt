@@ -1,3 +1,0 @@
-# Runtime uses Python 3.10+ standard library only (sqlite3, hashlib, hmac, csv, tkinter, argparse).
-# Development & testing dependency:
-pytest>=8.0.0

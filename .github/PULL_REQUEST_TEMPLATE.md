@@ -1,7 +1,5 @@
-## Summary
-Briefly describe what this PR changes.
+## What changes
 
-## Checklist
-- [ ] All queries remain parameterized (no SQL string concatenation)
-- [ ] Schema changes stay aligned across `schema_mysql.sql`, `schema_postgresql.sql`, and `schema_sqlite.sql`
-- [ ] `pytest tests -v` passes locally / in CI
+## Checks
+- [ ] `node tools/join-sql.mjs` was run after changing a file in `sql/`
+- [ ] A changed rule is in `web/js/engine.js` too, and has an attempt in `web/attempts.json`

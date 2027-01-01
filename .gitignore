@@ -1,23 +1,9 @@
-# Python
+# Your own MySQL password
+web/config.php
+
+php.log
 __pycache__/
-*.py[cod]
-*.egg-info/
-.venv/
-venv/
-.pytest_cache/
-
-# Local SQLite database & exported reports
-*.db
-*.db-journal
-*.db-wal
-*.db-shm
-exports/*.csv
-
-# Environment & secrets
-.env
-
-# IDEs / OS
-.vscode/
-.idea/
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/

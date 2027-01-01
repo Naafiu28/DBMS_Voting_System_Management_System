@@ -1,32 +1,82 @@
-name: Python CI (pytest)
+name: Tests
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test:
+  database:
+    name: ${{ matrix.image }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: 'mysql:8.4', client: mysql }
+          - { image: 'mysql:8.0', client: mysql }
+          - { image: 'mariadb:10.4', client: mysql } # the version inside XAMPP
+          - { image: 'mariadb:11', client: mariadb }
+    services:
+      db:
+        image: ${{ matrix.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install pytest
-        run: python -m pip install --upgrade pip pytest
-
-      - name: Run DBMS pytest suite
-        run: python -m pytest tests -v
-
-      - name: CLI smoke test (init/seed/results/winners)
+      - uses: actions/checkout@v4
+      - name: Wait for the server
+        env:
+          CLIENT: docker exec -i ${{ job.services.db.id }} ${{ matrix.client }}
         run: |
-          python cli.py --db /tmp/ci_voting.db seed
-          python cli.py --db /tmp/ci_voting.db results
-          python cli.py --db /tmp/ci_voting.db turnout
-          python cli.py --db /tmp/ci_voting.db winners
+          echo "DB_CLIENT=$CLIENT -uroot -proot" >> "$GITHUB_ENV"
+          echo "DB_CLIENT_APP=$CLIENT -uballotguard -pballotguard" >> "$GITHUB_ENV"
+          for i in $(seq 60); do
+            $CLIENT -h127.0.0.1 -uroot -proot -e 'SELECT VERSION()' 2>/dev/null && exit 0
+            sleep 2
+          done
+          docker logs ${{ job.services.db.id }}; exit 1
+      - name: install.sql is up to date
+        run: node tools/join-sql.mjs --check
+      - name: The rules hold
+        run: node --test --test-reporter=spec tests/database.test.mjs
+      - name: Start the website
+        run: |
+          php -v && php -m | grep -i pdo_mysql
+          sed "s/'localhost'/'%'/g" sql/08_accounts.sql | $DB_CLIENT
+          php -S 127.0.0.1:8080 -t web > php.log 2>&1 &
+          sleep 1
+          curl -s '127.0.0.1:8080/api.php?do=hello' | head -c 300
+      - name: The demo and the real server agree
+        run: API_URL=http://127.0.0.1:8080/api.php node --test --test-reporter=spec tests/contract.test.mjs
+      - name: The pages, on PHP and MySQL
+        if: matrix.image == 'mysql:8.4' || matrix.image == 'mariadb:10.4'
+        run: |
+          pip install --quiet --break-system-packages playwright && python3 -m playwright install --with-deps chromium > /dev/null
+          (echo 'DROP DATABASE voting_db;'; cat sql/install.sql) | $DB_CLIENT
+          sed "s/'localhost'/'%'/g" sql/08_accounts.sql | $DB_CLIENT
+          python3 tests/browser.py http://127.0.0.1:8080 mysql
+      - name: PHP log
+        if: failure()
+        run: grep -v Accepted php.log | grep -v Closing | tail -40
+
+  demo:
+    name: Live page
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test --test-reporter=spec tests/contract.test.mjs
+      - run: pip install --quiet --break-system-packages playwright && python3 -m playwright install --with-deps chromium > /dev/null
+      - run: |
+          python3 -m http.server 8000 -d web > /dev/null 2>&1 &
+          sleep 1
+          python3 tests/browser.py http://127.0.0.1:8000
