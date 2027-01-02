@@ -72,7 +72,7 @@ input::placeholder { color: #6c787c; }
 .room.live canvas { opacity: 1; }
 .wall { position: absolute; inset: 0; z-index: -2; background: linear-gradient(var(--white) 0 44%, var(--stripe) 44% 44.8%, var(--green) 44.8% 74%, #94694a 74% 96%, var(--green-dark) 96%); }
 /* Without WebGL, a picture of the same room */
-.flat .wall { background: var(--white) url(../img/room.webp) 76% 100% / cover no-repeat; }
+.flat .wall { background: var(--white) url(../img/room.webp) 100% 100% / cover no-repeat; }
 .room-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 37%); gap: var(--gap); min-height: inherit; max-width: 1420px; margin: auto; padding: clamp(28px, 4.5vw, 60px) var(--gap) 40px; }
 .box-spot { position: relative; align-self: end; height: min(100%, 560px); margin-bottom: 26px; }
 .lead { align-self: start; }
