@@ -12,6 +12,17 @@ async function startAgain() {
   assert.equal(error, null, raw);
 }
 
+// Skipping is right on a laptop with no MySQL, and wrong on a build server:
+// a silently skipped suite reports green and nobody learns the database was
+// never touched. This makes that impossible.
+test('a build server must have a database to test against', () => {
+  if (!process.env.CI) return;
+  assert.ok(
+    hasDatabase,
+    'DB_CLIENT is not set, so every database test below would be skipped and this run would still pass',
+  );
+});
+
 describe('the database', { skip: !hasDatabase && 'set DB_CLIENT to run these', concurrency: false }, () => {
   let mysql;
 
